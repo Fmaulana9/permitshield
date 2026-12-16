@@ -157,7 +157,7 @@ Design choices, briefly:
 
 ## Install (for judges)
 
-**Installation link:** `[INSTALLATION LINK — REPLACE WITH DEVELOPER CONSOLE SHARING LINK BEFORE SUBMISSION]`
+**Installation link:** https://developer.atlassian.com/console/install/b21fface-4cbb-4ac4-bfd2-5e7bc19f74a2?signature=AYABeMo4ma6sJ5A%2BItrbdDeC6P4AAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBnnHZgHe5KXYjHlWCfHH6HgAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDE%2F7dDnIn%2F2gyHpiHgIBEIA7q1i%2Fe%2FRbeJ7t3RZGg3CLoCZekRlbRWcB2bzmZy3BJgeRB3XYru43J4k%2BbrmCVoAg%2F52LeOoGRkrMJSgAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgFkhNiIdILldKZWq3SYv8XkAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAwB0foTEub36N2FzzYCARCAO1Y24KFwGyKBjWujuK2%2B1%2FlyhqGNx5FEcn7bJ8947wapdmLTBnDNPsplgZM7ck4U%2FqRY1ltXNm0lBvFgAgAAAAAMAAAQAAAAAAAAAAAAAAAAAIRiWSiZCZ26vFvu0Kh19ez%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADIesqS3WlNv7Rb5MiDK5VIBr6FmD27GpxEHgl2jopDcxsY7fg9fhwf3yddFlg%2BGV4FJ3gP9ItY0k5lxAk94PlZiQWU%3D&product=jira
 
 1. Open the installation link above while signed in to the Jira Cloud
    site you want to evaluate on. You need site-admin permission to
@@ -171,10 +171,6 @@ created during evaluation stays in your site's app storage; uninstalling
 the app removes its access, and the seed data can be cleared from inside
 the app.
 
-> If the installation link above still shows the placeholder text, the
-> production deploy / Sharing step has not been completed yet — see the
-> submission checklist in `../SUBMISSION.md`. Do not judge the app as
-> uninstallable on that basis alone; the local-dev path below also works.
 
 ## Local development
 
