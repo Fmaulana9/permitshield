@@ -21,6 +21,5 @@
     "lint": "forge lint",
     "test": "node --test"
   },
-  "type": "module",
   "version": "0.1.0"
 }
