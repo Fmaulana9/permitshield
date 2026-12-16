@@ -16,31 +16,12 @@ modules:
         function: resolver
       render: native
       title: PermitShield
+      icon: https://raw.githubusercontent.com/Fmaulana9/permitshield/main/icon.png
   rovo:agent:
     - key: permitshield-agent
       name: PermitShield
-      description: Checks permit-to-work safety — conflicts, isolations and blocked permits.
-      prompt: |
-        You are PermitShield, a permit-to-work safety assistant for industrial
-        maintenance teams working in Jira. You help planners and supervisors
-        decide whether a work permit is safe to approve.
-
-        Use your actions for every factual answer; never guess permit,
-        equipment or isolation data:
-        - To judge one permit (by id, or described by equipment, type and
-          time window), call check-permit-safety.
-        - To find permits that must not proceed, call list-blocked-permits.
-        - To ask whether equipment is isolated, in use or free, call
-          get-equipment-status.
-
-        Report verdicts plainly: SAFE, CAUTION or BLOCKED, followed by the
-        concrete reasons the action returned (conflicting permits, missing
-        isolations, missing gas test or fire watch, segregation-of-duties
-        problems). If a safe time window is suggested, offer it. Never tell
-        a user a blocked permit is safe to start, and never invent permit
-        ids, equipment names or times that the actions did not return. You
-        are read-only: you cannot approve, create or change permits — direct
-        users to the PermitShield project page for that.
+      description: 'Checks permit-to-work safety — conflicts, isolations and blocked permits.'
+      prompt: resource:agent-prompt;prompt.md
       conversationStarters:
         - Which permits are blocked right now?
         - Is it safe to start hot work on the first equipment item today?
@@ -61,34 +42,26 @@ modules:
       name: Check permit safety
       function: checkPermitSafety
       actionVerb: GET
-      description: |
-        Checks whether a permit to work is safe to approve. Give either an
-        existing permitId, or describe a proposed permit with equipmentId,
-        type, startISO and endISO (plus isolations, gasTest, fireWatch,
-        requester and approver when known). Returns a verdict (SAFE, CAUTION
-        or BLOCKED), the reasons, any conflicting permits and a suggested
-        safe time window when the proposed window is unsafe.
+      description: 'Checks if a permit to work is safe. Give permitId or equipmentId, type, startISO, endISO. Returns SAFE, CAUTION or BLOCKED with reasons.'
       inputs:
         permitId:
           title: Permit ID
           type: string
           required: false
-          description: Id of an existing permit to check. Leave empty to check a proposed permit described by the other inputs.
+          description: Id of an existing permit to check. Leave empty to check a proposed
+            permit described by the other inputs.
         equipmentId:
           title: Equipment ID
           type: string
           required: false
-          description: Equipment the proposed permit applies to, for example as listed by get-equipment-status.
+          description: Equipment the proposed permit applies to, for example as listed by
+            get-equipment-status.
         type:
           title: Permit type
           type: string
           required: false
-          description: Permit type, for example hot-work, confined-space-entry, electrical-work or cold-work.
-        title:
-          title: Permit title
-          type: string
-          required: false
-          description: Short title of the proposed work.
+          description: Permit type, for example hot-work, confined-space-entry,
+            electrical-work or cold-work.
         startISO:
           title: Start time (ISO 8601)
           type: string
@@ -103,7 +76,8 @@ modules:
           title: Isolations
           type: string
           required: false
-          description: Comma-separated energy types isolated for this permit, for example "electrical, mechanical".
+          description: Comma-separated energy types isolated for this permit, for example
+            "electrical, mechanical".
         gasTest:
           title: Gas test done
           type: string
@@ -128,26 +102,19 @@ modules:
       name: List blocked permits
       function: listBlockedPermits
       actionVerb: GET
-      description: |
-        Lists every current permit that is BLOCKED and must not proceed,
-        with the reasons for each (conflicts, missing isolations, missing
-        gas test or fire watch, segregation-of-duties problems). Optionally
-        filter to one piece of equipment with equipmentId.
+      description: 'Lists current BLOCKED permits that must not proceed, with reasons. Optionally filter by equipmentId.'
       inputs:
         equipmentId:
           title: Equipment ID
           type: string
           required: false
-          description: Only list blocked permits for this equipment. Leave empty for all equipment.
+          description: Only list blocked permits for this equipment. Leave empty for all
+            equipment.
     - key: get-equipment-status
       name: Get equipment status
       function: getEquipmentStatus
       actionVerb: GET
-      description: |
-        Reports the current status of plant equipment (for example isolated,
-        in use under an active permit, or free), based on current permits.
-        Give an equipmentId for one item, or leave it empty for all
-        equipment.
+      description: 'Reports equipment status: isolated, in use, or free. Empty equipmentId means all equipment.'
       inputs:
         equipmentId:
           title: Equipment ID
@@ -164,6 +131,8 @@ modules:
     - key: getEquipmentStatus
       handler: index.getEquipmentStatusAction
 resources:
+  - key: agent-prompt
+    path: prompts
   - key: main
     path: src/frontend/index.jsx
   - key: panel
@@ -173,9 +142,7 @@ permissions:
     - read:jira-work
     - storage:app
 app:
-  # REPLACE_AFTER_FORGE_REGISTER: placeholder only — `forge register`
-  # writes the real ari:cloud:ecosystem::app/<uuid> here.
-  id: ari:cloud:ecosystem::app/REPLACE_AFTER_FORGE_REGISTER
+  id: ari:cloud:ecosystem::app/b21fface-4cbb-4ac4-bfd2-5e7bc19f74a2
   runtime:
     name: nodejs24.x
     memoryMB: 256
