@@ -1,0 +1,190 @@
+# PermitShield — permit-to-work safety checks for Jira (Codegeist 2026).
+# app.id below is a PLACEHOLDER. Run `forge register` (or `forge create`)
+# and replace it with the real app id before `forge deploy`.
+modules:
+  jira:projectPage:
+    - key: permitshield-project-page
+      resource: main
+      resolver:
+        function: resolver
+      render: native
+      title: PermitShield
+  jira:issuePanel:
+    - key: permitshield-issue-panel
+      resource: panel
+      resolver:
+        function: resolver
+      render: native
+      title: PermitShield
+  rovo:agent:
+    - key: permitshield-agent
+      name: PermitShield
+      description: Checks permit-to-work safety — conflicts, isolations and blocked permits.
+      prompt: |
+        You are PermitShield, a permit-to-work safety assistant for industrial
+        maintenance teams working in Jira. You help planners and supervisors
+        decide whether a work permit is safe to approve.
+
+        Use your actions for every factual answer; never guess permit,
+        equipment or isolation data:
+        - To judge one permit (by id, or described by equipment, type and
+          time window), call check-permit-safety.
+        - To find permits that must not proceed, call list-blocked-permits.
+        - To ask whether equipment is isolated, in use or free, call
+          get-equipment-status.
+
+        Report verdicts plainly: SAFE, CAUTION or BLOCKED, followed by the
+        concrete reasons the action returned (conflicting permits, missing
+        isolations, missing gas test or fire watch, segregation-of-duties
+        problems). If a safe time window is suggested, offer it. Never tell
+        a user a blocked permit is safe to start, and never invent permit
+        ids, equipment names or times that the actions did not return. You
+        are read-only: you cannot approve, create or change permits — direct
+        users to the PermitShield project page for that.
+      conversationStarters:
+        - Which permits are blocked right now?
+        - Is it safe to start hot work on the first equipment item today?
+        - What is the status of each piece of equipment?
+      actions:
+        - check-permit-safety
+        - list-blocked-permits
+        - get-equipment-status
+  rovo:mcp:
+    - key: permitshield-mcp
+      name: PermitShield
+      tools:
+        - check-permit-safety
+        - list-blocked-permits
+        - get-equipment-status
+  action:
+    - key: check-permit-safety
+      name: Check permit safety
+      function: checkPermitSafety
+      actionVerb: GET
+      description: |
+        Checks whether a permit to work is safe to approve. Give either an
+        existing permitId, or describe a proposed permit with equipmentId,
+        type, startISO and endISO (plus isolations, gasTest, fireWatch,
+        requester and approver when known). Returns a verdict (SAFE, CAUTION
+        or BLOCKED), the reasons, any conflicting permits and a suggested
+        safe time window when the proposed window is unsafe.
+      inputs:
+        permitId:
+          title: Permit ID
+          type: string
+          required: false
+          description: Id of an existing permit to check. Leave empty to check a proposed permit described by the other inputs.
+        equipmentId:
+          title: Equipment ID
+          type: string
+          required: false
+          description: Equipment the proposed permit applies to, for example as listed by get-equipment-status.
+        type:
+          title: Permit type
+          type: string
+          required: false
+          description: Permit type, for example hot-work, confined-space-entry, electrical-work or cold-work.
+        title:
+          title: Permit title
+          type: string
+          required: false
+          description: Short title of the proposed work.
+        startISO:
+          title: Start time (ISO 8601)
+          type: string
+          required: false
+          description: Proposed start time as an ISO 8601 timestamp.
+        endISO:
+          title: End time (ISO 8601)
+          type: string
+          required: false
+          description: Proposed end time as an ISO 8601 timestamp.
+        isolations:
+          title: Isolations
+          type: string
+          required: false
+          description: Comma-separated energy types isolated for this permit, for example "electrical, mechanical".
+        gasTest:
+          title: Gas test done
+          type: string
+          required: false
+          description: "true if a gas test has been done, otherwise false."
+        fireWatch:
+          title: Fire watch assigned
+          type: string
+          required: false
+          description: "true if a fire watch is assigned, otherwise false."
+        requester:
+          title: Requester
+          type: string
+          required: false
+          description: Person requesting the permit.
+        approver:
+          title: Approver
+          type: string
+          required: false
+          description: Person approving the permit. Must differ from the requester.
+    - key: list-blocked-permits
+      name: List blocked permits
+      function: listBlockedPermits
+      actionVerb: GET
+      description: |
+        Lists every current permit that is BLOCKED and must not proceed,
+        with the reasons for each (conflicts, missing isolations, missing
+        gas test or fire watch, segregation-of-duties problems). Optionally
+        filter to one piece of equipment with equipmentId.
+      inputs:
+        equipmentId:
+          title: Equipment ID
+          type: string
+          required: false
+          description: Only list blocked permits for this equipment. Leave empty for all equipment.
+    - key: get-equipment-status
+      name: Get equipment status
+      function: getEquipmentStatus
+      actionVerb: GET
+      description: |
+        Reports the current status of plant equipment (for example isolated,
+        in use under an active permit, or free), based on current permits.
+        Give an equipmentId for one item, or leave it empty for all
+        equipment.
+      inputs:
+        equipmentId:
+          title: Equipment ID
+          type: string
+          required: false
+          description: Equipment to report on. Leave empty to report on all equipment.
+  function:
+    - key: resolver
+      handler: index.handler
+    - key: checkPermitSafety
+      handler: index.checkPermitSafety
+    - key: listBlockedPermits
+      handler: index.listBlockedPermitsAction
+    - key: getEquipmentStatus
+      handler: index.getEquipmentStatusAction
+resources:
+  - key: main
+    path: src/frontend/index.jsx
+  - key: panel
+    path: src/frontend/panel.jsx
+permissions:
+  scopes:
+    - read:jira-work
+    - storage:app
+app:
+  # REPLACE_AFTER_FORGE_REGISTER: placeholder only — `forge register`
+  # writes the real ari:cloud:ecosystem::app/<uuid> here.
+  id: ari:cloud:ecosystem::app/REPLACE_AFTER_FORGE_REGISTER
+  runtime:
+    name: nodejs24.x
+    memoryMB: 256
+    architecture: arm64
+  rovo:
+    tag: pshield
+    description: Permit-to-work safety checks - conflicts, isolations, blocked permits.
+    keywords:
+      - permit
+      - safety
+      - isolation
+      - loto
