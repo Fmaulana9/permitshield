@@ -70,11 +70,7 @@ was blocked and what to change.
 | R4 | **Self-approval** | Requester and approver are the same person | Block |
 | R5 | **Confined space without gas test** | Confined-space entry permit with no recorded gas test | Block |
 
-A permit with any blocking finding **cannot be approved** in PermitShield
-until the underlying permit data is fixed (rescheduled, isolated,
-reassigned to a different approver, gas test recorded, …) and re-checked.
-Each finding names the rule, the conflicting permit or missing item, and
-the overlapping window where applicable — so the fix is obvious.
+PermitShield returns a **BLOCKED** verdict for any permit with a blocking finding, naming each reason — it does not approve permits; approval stays with your competent, authorised person. Beyond R1–R5, the verdict engine also checks gas readings against limits (O2 19.5–23.5%, LEL <10%, H2S <10 ppm) with a stale-reading warning, fire-watch requirements for hot work, energised-equipment blocks, expired permits and crew-fatigue windows, severity graded by permit state, and the next safe window (+30 min buffer). The engine is covered by 36 tests. Forge scopes: `read:jira-work` + `storage:app`. Demo video: https://youtu.be/zrlwpAEBqTg
 
 ### One-click seed plant (demo data)
 
@@ -91,7 +87,7 @@ PermitShield ships a **Rovo agent** so the same checks are available in
 natural language, where people already ask questions in Atlassian tools.
 For example:
 
-- *"Why is permit HW-1042 blocked?"*
+- *"Why is permit PTW-1002 blocked?"*
 - *"Are there any conflicts on P-101 this afternoon?"*
 - *"Which permits are waiting on a gas test?"*
 
@@ -131,7 +127,7 @@ the rules.
 │  (natural language) │  • deterministic rules engine │      │
 │                     │    R1–R5, explainable findings│      │
 │  MCP tools ────────▶│  • seed demo plant            │      │
-│  (external agents)  │  • approve gate               │      │
+│  (external agents)  │  • verdict engine               │      │
 │                     └──────────────┬────────────────┘      │
 │                                    ▼                       │
 │                     Forge Key-Value Storage (KVS)          │
@@ -150,7 +146,7 @@ Design choices, briefly:
   in the decision path; AI (Rovo / MCP clients) only presents and invokes
   it.
 - **One core, three surfaces.** UI, Rovo, and MCP share the same permit
-  model, rules, and approve gate, so behaviour cannot drift between them.
+  model, rules, and verdict engine, so behaviour cannot drift between them.
 - **Explainable findings.** Every block carries rule ID, the permits or
   items involved, and the overlapping window — the minimum an approver
   needs to act.
@@ -213,31 +209,11 @@ forge deploy -e production
 
 This is the same flow shown in the submission video.
 
-1. **Seed.** Click **Seed demo plant**. A small plant appears: equipment
-   such as `P-101 — Feed Pump`, areas such as `Tank Farm`, and several
-   permits — including an **active fuel transfer** permit in the Tank
-   Farm this afternoon.
-2. **Create a conflicting hot-work permit.** Add a hot-work permit on
-   `P-101` in the Tank Farm overlapping the fuel transfer window, with
-   **no electrical isolation recorded**, and with **yourself as both
-   requester and approver**.
-3. **Blocked, with three reasons.** PermitShield refuses approval and
-   lists three findings:
-   - **R1/R2** — overlaps / is incompatible with the active fuel transfer
-     (hot work vs. fuel transfer, same equipment/area, overlapping window);
-   - **R3** — required energy isolation missing;
-   - **R4** — self-approval: requester and approver are the same person.
-4. **Fix each finding.** Move the hot-work window to after the fuel
-   transfer ends, record the electrical (and mechanical) isolation, and
-   assign a different approver. Re-run the check: **no blocking
-   findings**.
-5. **Approve.** Approval now succeeds — through the same gate that
-   blocked it before.
-6. **Ask Rovo.** Ask the PermitShield Rovo agent *"Why was the hot-work
-   permit blocked, and is P-101 clear this afternoon?"* It answers from
-   the same rules engine, citing the same rules.
-7. **Call it via MCP.** Invoke `check-permit-safety` from an MCP
-   client and get the identical verdict programmatically.
+1. **Seed.** Click **Seed demo plant** to load the demo permits.
+2. **PTW-1002 — BLOCKED.** Open PTW-1002 and run **Check safety**: verdict **BLOCKED** with 8 reasons, each named.
+3. **PTW-1004–PTW-1006 — SAFE.** Open each and run **Check safety**: verdict **SAFE** (no blocking findings; approval still rests with your authorised person).
+4. **Ask Rovo.** Ask the PermitShield Rovo agent *"Why is PTW-1002 blocked?"* — it answers from the same verdict engine.
+5. **Call it via MCP.** Invoke `check-permit-safety` from an MCP client and get the identical verdict programmatically.
 
 ## Honest scope & limitations
 
